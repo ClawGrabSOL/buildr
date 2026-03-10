@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buildr — LLM Agent Builder on X</title>
+  <meta name="description" content="Mention @BuildrClaw on X with your GitHub repo and the LLM you need. Buildr scaffolds, builds, and pushes your AI agent — automatically." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0a0a0f;
+      --surface:  #111118;
+      --border:   #1e1e2e;
+      --border2:  #2a2a3e;
+      --cyan:     #00e5ff;
+      --cyan-dim: #00b8cc;
+      --cyan-glow:#00e5ff33;
+      --yellow:   #ffc107;
+      --yellow-dim:#cc9a06;
+      --text:     #e8e8f0;
+      --muted:    #6b6b8a;
+      --code-bg:  #0d0d18;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2rem;
+      height: 64px;
+      background: rgba(10,10,15,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 700; font-size: 1.1rem; letter-spacing: -0.02em;
+      text-decoration: none; color: var(--text);
+    }
+
+    .nav-logo img { width: 34px; height: 34px; border-radius: 50%; }
+
+    .nav-links {
+      display: flex; align-items: center; gap: 2rem; list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--muted); text-decoration: none; font-size: 0.9rem;
+      font-weight: 500; transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-cta {
+      background: var(--cyan); color: #000 !important;
+      padding: 8px 18px; border-radius: 8px;
+      font-weight: 700 !important; font-size: 0.85rem !important;
+      transition: opacity .2s !important;
+    }
+    .nav-cta:hover { opacity: .85; }
+
+    /* ─── HERO ─── */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      padding: 100px 2rem 4rem;
+      position: relative; overflow: hidden;
+    }
+
+    .hero-grid {
+      position: absolute; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 50%, black 30%, transparent 100%);
+    }
+
+    .hero-glow {
+      position: absolute; top: 20%; left: 50%; transform: translateX(-50%);
+      width: 600px; height: 300px;
+      background: radial-gradient(ellipse, var(--cyan-glow) 0%, transparent 70%);
+      filter: blur(40px); z-index: 0;
+    }
+
+    .hero-content { position: relative; z-index: 1; max-width: 780px; }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--surface); border: 1px solid var(--border2);
+      border-radius: 999px; padding: 6px 14px;
+      font-size: 0.78rem; font-weight: 600; color: var(--cyan);
+      letter-spacing: 0.04em; text-transform: uppercase;
+      margin-bottom: 2rem;
+    }
+
+    .hero-badge span.dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--cyan); animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%,100% { opacity: 1; box-shadow: 0 0 0 0 var(--cyan-glow); }
+      50%      { opacity: .6; box-shadow: 0 0 0 6px transparent; }
+    }
+
+    .hero-avatar {
+      width: 120px; height: 120px; border-radius: 50%;
+      border: 3px solid var(--cyan);
+      box-shadow: 0 0 40px var(--cyan-glow), 0 0 80px var(--cyan-glow);
+      margin: 0 auto 2rem;
+      animation: float 4s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%,100% { transform: translateY(0px); }
+      50%      { transform: translateY(-10px); }
+    }
+
+    h1 {
+      font-size: clamp(2.4rem, 6vw, 4.2rem);
+      font-weight: 900; letter-spacing: -0.04em;
+      line-height: 1.05;
+      margin-bottom: 1.4rem;
+    }
+
+    h1 .accent { color: var(--cyan); }
+    h1 .yellow { color: var(--yellow); }
+
+    .hero-sub {
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      color: var(--muted); max-width: 580px; margin: 0 auto 2.5rem;
+      font-weight: 400; line-height: 1.7;
+    }
+
+    .hero-actions {
+      display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--cyan); color: #000;
+      padding: 14px 28px; border-radius: 10px;
+      font-weight: 700; font-size: 0.95rem; text-decoration: none;
+      transition: transform .2s, box-shadow .2s;
+      box-shadow: 0 0 20px var(--cyan-glow);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 40px var(--cyan-glow);
+    }
+
+    .btn-secondary {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: transparent; color: var(--text);
+      padding: 14px 28px; border-radius: 10px;
+      border: 1px solid var(--border2);
+      font-weight: 600; font-size: 0.95rem; text-decoration: none;
+      transition: border-color .2s, background .2s;
+    }
+    .btn-secondary:hover {
+      border-color: var(--cyan-dim);
+      background: rgba(0,229,255,0.04);
+    }
+
+    /* ─── DEMO COMMAND ─── */
+    .demo-command {
+      margin-top: 3.5rem;
+      background: var(--code-bg);
+      border: 1px solid var(--border2);
+      border-radius: 12px;
+      padding: 1.2rem 1.8rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88rem;
+      text-align: left;
+      max-width: 640px; margin-inline: auto; margin-top: 3rem;
+    }
+
+    .demo-command .line { display: flex; gap: 8px; align-items: flex-start; }
+    .demo-command .prompt { color: var(--cyan); user-select: none; }
+    .demo-command .handle { color: var(--yellow); }
+    .demo-command .text { color: var(--text); }
+    .demo-command .repo { color: #a78bfa; }
+
+    /* ─── SECTION ─── */
+    section { padding: 6rem 2rem; }
+
+    .container { max-width: 1100px; margin: 0 auto; }
+
+    .section-label {
+      font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--cyan);
+      margin-bottom: 0.75rem;
+    }
+
+    .section-title {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800; letter-spacing: -0.03em;
+      margin-bottom: 1rem;
+    }
+
+    .section-sub {
+      font-size: 1.05rem; color: var(--muted); max-width: 560px;
+      line-height: 1.7;
+    }
+
+    /* ─── HOW IT WORKS ─── */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.5rem;
+      margin-top: 3.5rem;
+    }
+
+    .step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      position: relative;
+      transition: border-color .3s, transform .3s;
+    }
+    .step:hover {
+      border-color: var(--cyan-dim);
+      transform: translateY(-4px);
+    }
+
+    .step-num {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: var(--cyan-glow);
+      border: 1px solid var(--cyan);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 0.9rem;
+      color: var(--cyan);
+      margin-bottom: 1.2rem;
+    }
+
+    .step h3 {
+      font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem;
+    }
+
+    .step p { font-size: 0.9rem; color: var(--muted); line-height: 1.6; }
+
+    /* ─── FEATURES ─── */
+    #features { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      margin-top: 3.5rem;
+    }
+
+    .feature {
+      padding: 1.8rem;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--bg);
+      transition: border-color .3s;
+    }
+    .feature:hover { border-color: var(--border2); }
+
+    .feature-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      background: var(--code-bg);
+      border: 1px solid var(--border2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+      margin-bottom: 1rem;
+    }
+
+    .feature h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.4rem; }
+    .feature p { font-size: 0.88rem; color: var(--muted); line-height: 1.65; }
+
+    /* ─── EXAMPLE TWEET ─── */
+    .tweet-section { text-align: center; }
+
+    .tweet-card {
+      display: inline-block;
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 16px;
+      padding: 2rem 2.5rem;
+      max-width: 560px;
+      text-align: left;
+      margin-top: 3rem;
+    }
+
+    .tweet-header {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 1rem;
+    }
+
+    .tweet-header img {
+      width: 44px; height: 44px; border-radius: 50%;
+      border: 2px solid var(--cyan);
+    }
+
+    .tweet-name { font-weight: 700; font-size: 0.95rem; }
+    .tweet-handle { color: var(--muted); font-size: 0.85rem; }
+
+    .tweet-body {
+      font-size: 0.95rem; line-height: 1.7;
+      margin-bottom: 1rem;
+    }
+
+    .tweet-body .mention { color: var(--cyan); }
+    .tweet-body .repo-link { color: #a78bfa; }
+
+    .tweet-footer {
+      font-size: 0.78rem; color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 0.8rem; margin-top: 0.8rem;
+    }
+
+    .reply-card {
+      background: rgba(0,229,255,0.04);
+      border: 1px solid var(--cyan);
+      border-radius: 12px;
+      padding: 1.2rem 1.6rem;
+      margin-top: 1rem;
+      font-size: 0.88rem; line-height: 1.65;
+    }
+
+    .reply-header {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 0.6rem;
+    }
+    .reply-header img {
+      width: 30px; height: 30px; border-radius: 50%;
+    }
+    .reply-handle { font-weight: 700; color: var(--cyan); font-size: 0.85rem; }
+
+    .reply-text .code { 
+      font-family: 'JetBrains Mono', monospace; 
+      color: var(--yellow); font-size: 0.82rem;
+      background: rgba(255,193,7,0.08);
+      padding: 1px 5px; border-radius: 4px;
+    }
+
+    /* ─── TECH STACK ─── */
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-top: 3rem;
+    }
+
+    .tech-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.4rem 1.6rem;
+      display: flex; align-items: center; gap: 12px;
+      transition: border-color .25s;
+    }
+    .tech-card:hover { border-color: var(--border2); }
+
+    .tech-icon { font-size: 1.6rem; }
+    .tech-name { font-weight: 600; font-size: 0.9rem; }
+    .tech-desc { font-size: 0.78rem; color: var(--muted); }
+
+    /* ─── FAQ ─── */
+    .faq-list { max-width: 720px; margin: 3rem auto 0; }
+
+    .faq-item {
+      border-bottom: 1px solid var(--border);
+      padding: 1.4rem 0;
+    }
+
+    .faq-q {
+      font-weight: 600; font-size: 0.95rem; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
+      user-select: none;
+    }
+
+    .faq-q span { color: var(--cyan); font-size: 1.1rem; }
+
+    .faq-a {
+      font-size: 0.88rem; color: var(--muted); line-height: 1.7;
+      margin-top: 0.75rem;
+    }
+
+    /* ─── CTA BANNER ─── */
+    .cta-banner {
+      text-align: center;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cta-banner h2 {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800; letter-spacing: -0.03em;
+      margin-bottom: 1rem;
+    }
+
+    .cta-banner p {
+      color: var(--muted); font-size: 1.05rem;
+      max-width: 480px; margin: 0 auto 2.5rem;
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      padding: 2.5rem 2rem;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem; color: var(--muted);
+    }
+
+    .footer-logo {
+      display: flex; align-items: center; gap: 8px;
+      font-weight: 700; color: var(--text);
+      text-decoration: none;
+    }
+    .footer-logo img { width: 26px; height: 26px; border-radius: 50%; }
+
+    .footer-links { display: flex; gap: 1.5rem; }
+    .footer-links a { color: var(--muted); text-decoration: none; transition: color .2s; }
+    .footer-links a:hover { color: var(--text); }
+
+    /* ─── MOBILE ─── */
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      footer { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a class="nav-logo" href="#">
+      <img src="buildr-avatar.jpg" alt="Buildr" />
+      Buildr
+    </a>
+    <ul class="nav-links">
+      <li><a href="#how-it-works">How it works</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#example">Example</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="https://x.com/BuildrClaw" target="_blank" class="nav-cta">→ @BuildrClaw</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-glow"></div>
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span class="dot"></span>
+        Powered by OpenClaw &nbsp;·&nbsp; Live on X
+      </div>
+
+      <img class="hero-avatar" src="buildr-avatar.jpg" alt="Buildr mascot" />
+
+      <h1>
+        Mention it.<br />
+        <span class="accent">Get your agent.</span>
+      </h1>
+
+      <p class="hero-sub">
+        <strong>@BuildrClaw</strong> is an AI agent that lives on X. Mention it, 
+        describe the LLM you need, drop your GitHub repo — and within minutes, 
+        your agent is scaffolded, wired, and pushed. No setup. No CLI. Just a tweet.
+      </p>
+
+      <div class="hero-actions">
+        <a href="https://x.com/BuildrClaw" target="_blank" class="btn-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.747l7.73-8.835L1.254 2.25H8.08l4.259 5.632 5.905-5.632zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          Mention @BuildrClaw
+        </a>
+        <a href="#how-it-works" class="btn-secondary">
+          See how it works ↓
+        </a>
+      </div>
+
+      <div class="demo-command">
+        <div class="line">
+          <span class="prompt">@you →</span>
+          <span>
+            <span class="handle">@BuildrClaw</span>
+            <span class="text"> build me a RAG agent using </span>
+            <span class="handle">gpt-4o</span>
+            <span class="text"> with a PDF loader and FastAPI server. Repo: </span>
+            <span class="repo">github.com/yourname/my-rag-agent</span>
+          </span>
+        </div>
+        <div style="height:10px;"></div>
+        <div class="line">
+          <span class="prompt" style="color:var(--yellow);">@BuildrClaw →</span>
+          <span class="text">Building… ✅ Pushed 12 files to <span style="color:#a78bfa">main</span>. Your agent is ready.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how-it-works">
+    <div class="container">
+      <p class="section-label">Process</p>
+      <h2 class="section-title">From tweet to repo in minutes</h2>
+      <p class="section-sub">
+        No dashboards. No API keys to configure. Buildr parses your intent, 
+        designs the architecture, and ships the code — straight to your GitHub.
+      </p>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">01</div>
+          <h3>Mention @BuildrClaw on X</h3>
+          <p>Tag Buildr in a post. Describe the LLM agent you want — the model, capabilities, integrations, tech stack. Be as specific or as vague as you like.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">02</div>
+          <h3>Include your GitHub repo</h3>
+          <p>Drop a public GitHub repo link in the same post. Buildr will use it as the target — creating files, folders, and commits directly to it.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">03</div>
+          <h3>Buildr parses & designs</h3>
+          <p>Buildr reads your tweet, extracts intent, selects the right patterns (RAG, tool-calling, agents, chains), and designs the full project scaffold.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">04</div>
+          <h3>Code is generated & pushed</h3>
+          <p>Buildr writes your agent code — entrypoints, config, requirements, README — and pushes all files to your GitHub repo via the API. No manual steps.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">05</div>
+          <h3>Buildr replies with the summary</h3>
+          <p>You get a reply on X confirming everything that was pushed: file list, folder structure, and direct links to the commits and repo.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">06</div>
+          <h3>Clone, run, ship</h3>
+          <p>Your repo is ready. Clone it, add your API keys, and run. The agent is fully wired — all the boring scaffolding is already done for you.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features">
+    <div class="container">
+      <p class="section-label">Capabilities</p>
+      <h2 class="section-title">What Buildr handles for you</h2>
+      <p class="section-sub">
+        Buildr isn't just a code generator — it's an agent that understands 
+        LLM architecture patterns and ships production-ready scaffolding.
+      </p>
+
+      <div class="features-grid">
+        <div class="feature">
+          <div class="feature-icon">🤖</div>
+          <h3>Any LLM Provider</h3>
+          <p>OpenAI GPT-4o, Anthropic Claude, Google Gemini, Mistral, Groq, local Ollama models — tell Buildr which model and it configures the right SDK, client, and env vars.</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">🔗</div>
+          <h3>Agent Patterns</h3>
+          <p>RAG pipelines, tool-calling agents, multi-step chains, memory layers, streaming APIs — Buildr knows the patterns and generates clean, modular code for each.</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">📦</div>
+          <h3>Full Repo Scaffold</h3>
+          <p>Not just a script — Buildr ships a complete project: <code style="font-family:monospace;color:var(--cyan)">requirements.txt</code>, <code style="font-family:monospace;color:var(--cyan)">.env.example</code>, <code style="font-family:monospace;color:var(--cyan)">README.md</code>, Docker support, and logical file structure.</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">🚀</div>
+          <h3>Direct GitHub Push</h3>
+          <p>All files are committed directly to your repo via the GitHub API. No zip downloads, no copy-paste. It's in your branch, ready to clone or fork.</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">🐦</div>
+          <h3>Twitter-Native Workflow</h3>
+          <p>Everything happens on X. No account creation, no dashboard to log into. Just mention Buildr, link your repo, and the rest is async — Buildr handles it.</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">🔒</div>
+          <h3>Public Repo Verification</h3>
+          <p>Buildr checks that your repo is public and accessible before pushing. It'll tell you if something needs fixing — bad URL, private repo, missing permissions — before wasting time.</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">📝</div>
+          <h3>Auto-Generated README</h3>
+          <p>Every push includes a clear README: what the agent does, how to set it up, required env vars, and example usage. Your repo is immediately understandable to anyone.</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">⚡</div>
+          <h3>Minutes, Not Hours</h3>
+          <p>The entire pipeline — parsing, generation, pushing, confirming — runs in minutes. What would take a developer an hour of boilerplate setup is done before your coffee's cold.</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">🔁</div>
+          <h3>Iterate Via Replies</h3>
+          <p>Not happy with the result? Reply to Buildr's response with adjustments — "add a vector database", "switch to Anthropic", "add streaming output" — and it'll push a follow-up.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXAMPLE -->
+  <section id="example" class="tweet-section">
+    <div class="container">
+      <p class="section-label">Example</p>
+      <h2 class="section-title">See it in action</h2>
+      <p class="section-sub" style="margin:0 auto;">
+        Here's a real example of a Buildr interaction on X.
+      </p>
+
+      <div class="tweet-card">
+        <div class="tweet-header">
+          <div style="width:44px;height:44px;border-radius:50%;background:var(--border2);display:flex;align-items:center;justify-content:center;font-size:1.2rem;">👤</div>
+          <div>
+            <div class="tweet-name">Alex Rivera</div>
+            <div class="tweet-handle">@alexbuildsai</div>
+          </div>
+        </div>
+        <div class="tweet-body">
+          Hey <span class="mention">@BuildrClaw</span> build me an agent that can answer questions about PDF documents using <strong>gpt-4o</strong> and <strong>LangChain</strong>. Should expose a FastAPI endpoint. Public repo: <span class="repo">github.com/alexbuildsai/pdf-qa-agent</span>
+        </div>
+        <div class="tweet-footer">2:14 PM · Mar 10, 2026</div>
+
+        <div class="reply-card">
+          <div class="reply-header">
+            <img src="buildr-avatar.jpg" alt="Buildr" />
+            <div>
+              <div class="reply-handle">@BuildrClaw</div>
+              <div style="font-size:0.75rem;color:var(--muted);">Replying to @alexbuildsai</div>
+            </div>
+          </div>
+          <div class="reply-text">
+            ✅ Done! Pushed <strong>11 files</strong> to <span style="color:#a78bfa">github.com/alexbuildsai/pdf-qa-agent</span><br/><br/>
+            📁 What was created:<br/>
+            <span class="code">main.py</span> · <span class="code">agent/rag.py</span> · <span class="code">agent/loader.py</span> · <span class="code">api/routes.py</span> · <span class="code">requirements.txt</span> · <span class="code">.env.example</span> · <span class="code">README.md</span> · <span class="code">Dockerfile</span><br/><br/>
+            Uses <strong>gpt-4o</strong>, LangChain FAISS vector store, PyMuPDF loader, and FastAPI.<br/>
+            Set <span class="code">OPENAI_API_KEY</span> in your <span class="code">.env</span> and run <span class="code">uvicorn main:app</span> 🚀
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TECH -->
+  <section id="tech" style="background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+    <div class="container">
+      <p class="section-label">Under the Hood</p>
+      <h2 class="section-title">Built on solid foundations</h2>
+      <p class="section-sub">
+        Buildr is built with OpenClaw — an AI agent platform that gives it the tools 
+        to read, write, and ship real code autonomously.
+      </p>
+      <div class="tech-grid">
+        <div class="tech-card">
+          <div class="tech-icon">🦾</div>
+          <div>
+            <div class="tech-name">OpenClaw</div>
+            <div class="tech-desc">Agent runtime & orchestration</div>
+          </div>
+        </div>
+        <div class="tech-card">
+          <div class="tech-icon">🐦</div>
+          <div>
+            <div class="tech-name">X / Twitter API</div>
+            <div class="tech-desc">Mention parsing & reply delivery</div>
+          </div>
+        </div>
+        <div class="tech-card">
+          <div class="tech-icon">🐙</div>
+          <div>
+            <div class="tech-name">GitHub API</div>
+            <div class="tech-desc">Direct file push & commit creation</div>
+          </div>
+        </div>
+        <div class="tech-card">
+          <div class="tech-icon">🧠</div>
+          <div>
+            <div class="tech-name">Claude / GPT-4o</div>
+            <div class="tech-desc">Code generation & intent parsing</div>
+          </div>
+        </div>
+        <div class="tech-card">
+          <div class="tech-icon">⚙️</div>
+          <div>
+            <div class="tech-name">LangChain / LlamaIndex</div>
+            <div class="tech-desc">Agent scaffold templates</div>
+          </div>
+        </div>
+        <div class="tech-card">
+          <div class="tech-icon">🔐</div>
+          <div>
+            <div class="tech-name">Secure by Default</div>
+            <div class="tech-desc">.env.example, no hardcoded secrets</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="container" style="text-align:center;">
+      <p class="section-label">FAQ</p>
+      <h2 class="section-title">Common questions</h2>
+
+      <div class="faq-list" style="text-align:left;">
+        <div class="faq-item">
+          <div class="faq-q">Does my GitHub repo need to be empty? <span>+</span></div>
+          <div class="faq-a">Not at all. Buildr pushes new files into your repo. If files already exist at the same paths, they'll be overwritten with the generated versions. It won't delete anything that's not in its push set.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">Does the repo need to be public? <span>+</span></div>
+          <div class="faq-a">Yes — Buildr needs to verify and push to the repo. Ensure it's set to public on GitHub. Buildr will let you know in its reply if it can't access your repo.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">What LLMs can it build agents for? <span>+</span></div>
+          <div class="faq-a">Any major provider — OpenAI (GPT-4o, GPT-3.5), Anthropic (Claude), Google (Gemini), Mistral, Groq, Cohere, and local models via Ollama. Just name the model in your mention.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">How long does it take? <span>+</span></div>
+          <div class="faq-a">Usually under 3 minutes for a standard agent scaffold. More complex requests (multi-agent, full API servers) may take up to 5-7 minutes. Buildr replies when it's done.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">Can I request changes after the initial push? <span>+</span></div>
+          <div class="faq-a">Yes — reply to Buildr's confirmation tweet with adjustments. "Add streaming output", "switch the vector DB to Pinecone", "make the API async" — it will push a follow-up commit.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">Is this free? <span>+</span></div>
+          <div class="faq-a">Currently in open beta — free to use. Mention @BuildrClaw and try it out. Rate limits apply to prevent abuse.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA BANNER -->
+  <section class="cta-banner">
+    <div class="container">
+      <img src="buildr-avatar.jpg" alt="Buildr" style="width:80px;height:80px;border-radius:50%;border:2px solid var(--cyan);box-shadow:0 0 30px var(--cyan-glow);margin-bottom:1.5rem;" />
+      <h2>Ready to ship your agent?</h2>
+      <p>One mention. One repo. That's all it takes. Buildr handles the rest.</p>
+      <a href="https://x.com/BuildrClaw" target="_blank" class="btn-primary" style="font-size:1rem;padding:16px 36px;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.747l7.73-8.835L1.254 2.25H8.08l4.259 5.632 5.905-5.632zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        Mention @BuildrClaw on X
+      </a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <a class="footer-logo" href="#">
+      <img src="buildr-avatar.jpg" alt="Buildr" />
+      Buildr by OpenClaw
+    </a>
+    <div class="footer-links">
+      <a href="https://x.com/BuildrClaw" target="_blank">@BuildrClaw</a>
+      <a href="#how-it-works">How it works</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://openclaw.ai" target="_blank">OpenClaw</a>
+    </div>
+    <div style="color:var(--muted);font-size:0.78rem;">Built with 🦾 OpenClaw</div>
+  </footer>
+
+  <script>
+    // Simple FAQ toggle
+    document.querySelectorAll('.faq-q').forEach(q => {
+      q.addEventListener('click', () => {
+        const item = q.parentElement;
+        const answer = item.querySelector('.faq-a');
+        const icon = q.querySelector('span');
+        const isOpen = answer.style.display === 'block';
+        answer.style.display = isOpen ? 'none' : 'block';
+        icon.textContent = isOpen ? '+' : '−';
+      });
+    });
+
+    // Hide answers by default
+    document.querySelectorAll('.faq-a').forEach(a => a.style.display = 'none');
+
+    // Smooth scroll for nav links
+    document.querySelectorAll('a[href^="#"]').forEach(link => {
+      link.addEventListener('click', e => {
+        const target = document.querySelector(link.getAttribute('href'));
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
